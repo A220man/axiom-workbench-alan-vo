@@ -1,6 +1,6 @@
 [project]
 name = "axiom-workbench"
-version = "1.7.0"
+version = "1.8.0"
 description = "Axiom Workbench - Diffusion Model Workbench"
 readme = "README.md"
 license = {text = "MIT"}

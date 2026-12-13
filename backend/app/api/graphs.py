@@ -16,7 +16,7 @@ def _extract_node_model_ids(workflow: GraphWorkflow) -> list:
     """Extract model UUIDs from workflow node model_id fields."""
     ids = []
     for node in workflow.nodes:
-        if node.model_id is not None:
+        if node.model_id is not None and str(node.model_id).strip():
             mid = node.model_id
             if isinstance(mid, str):
                 try:
