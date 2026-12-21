@@ -43,7 +43,7 @@ async def _validate_model_ids_exist(model_ids: list, session: AsyncSession) -> l
             except ValueError:
                 # Invalid UUID format - model doesn't exist, skip (will be detected as missing)
                 continue
-        # session.get returns the model or None
+        # session.get returns the model or None - uuid_mid is now always a uuid.UUID object
         result = await session.get(DiffusionModel, uuid_mid)
         if result is not None:
             existing.append(str(result.id))
