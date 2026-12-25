@@ -343,3 +343,72 @@ class TestValidation:
             json={"version": "1.0.0", "file_path": "/a", "file_size": 1, "hash_sha256": "invalid"},
         )
         assert response.status_code == 422
+
+class TestGraphWorkflow:
+    """Graph/workflow editor API tests."""
+
+    def test_create_workflow(self):
+        """Test creating a new workflow graph."""
+        from fastapi.testclient import TestClient
+        from app.main import app
+        tc = TestClient(app)
+        response = tc.post(
+            "/api/v1/graphs",
+            json={
+                "name": "Test Workflow",
+                "nodes": [
+                    {
+                        "id": "node1",
+                        "type": "model",
+                        "position": {"x": 100, "y": 100},
+                        "data": {},
+                    }
+                ],
+                "edges": [],
+            },
+        )
+        assert response.status_code == 201
+        data = response.json()
+        assert data["status"] == "created"
+        assert "workflow" in data
+
+@pytest.mark.asyncio
+async def test_create_workflow_with_missing_model_returns_400(client: AsyncClient):
+    """Test that creating a workflow with a non-existent model_id returns 400.
+
+    Regression test for model validation in create_workflow endpoint.
+    The endpoint should reject workflows that reference models that don't exist
+    in the database.
+    """
+    from uuid import uuid4
+
+    # Create a valid model first
+    create_resp = await client.post(
+        "/api/v1/models",
+        json={"name": "valid-model", "display_name": "Valid Model", "architecture": "sdxl"},
+    )
+    assert create_resp.status_code == 201
+    model_id = create_resp.json()["id"]
+
+    # Try to create a workflow with a non-existent model_id
+    non_existent_id = str(uuid4())
+
+    response = await client.post(
+        "/api/v1/graphs",
+        json={
+            "name": "Test Workflow",
+            "nodes": [
+                {
+                    "id": "node1",
+                    "type": "model",
+                    "model_id": non_existent_id,
+                    "position": {"x": 100, "y": 100},
+                    "data": {},
+                }
+            ],
+            "edges": [],
+        },
+    )
+    assert response.status_code == 400
+    data = response.json()
+    assert "Models not found" in data["detail"]

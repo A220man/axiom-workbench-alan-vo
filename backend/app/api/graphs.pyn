@@ -1,1 +1,0 @@
-router = APIRouter(prefix="/api/v1/graphs", tags=["graphs"])
